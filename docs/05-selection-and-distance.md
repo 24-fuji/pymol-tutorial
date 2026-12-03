@@ -17,7 +17,8 @@
 距離を測るには、まず両端の **原子** を 1 つずつ指定する必要があります。残基番号と原子名を組み合わせます。
 
 ```
-resi 179 and name ND2          # 179 番残基の ND2 原子
+# 179 番残基の ND2 原子
+resi 179 and name ND2
 chain A and resi 112 and name OE2
 ```
 
@@ -127,6 +128,17 @@ show sticks, near_na and not name N+C+O
 
 このページには **完成図と条件だけ** を載せています。操作手順は、この章と 04 章の説明を見返しながら自分で考えてください。
 
+### この課題で使う名前
+
+| 対象 | 残基名 | 鎖 | 残基番号 | 原子名 |
+| --- | --- | --- | --- | --- |
+| 距離を測る残基 1 | `ASN` | A | 179 | `ND2` (側鎖アミド基の窒素) |
+| 距離を測る残基 2 | `GLU` | A | 112 | `OE2` (側鎖カルボキシ基の酸素) |
+| 基質のロイシン | `LEU` | A | 601 | |
+| 主鎖の原子 | | | | `N`、`C`、`O` |
+
+名前の調べ方や、ほかの構造の名前は [付録: 名前の一覧と調べ方](appendix-names.md) にまとめています。
+
 ### 準備
 
 次の内容で `ex05.pml` を作り、この後ろに自分のコマンドを書き足していきます。
@@ -160,6 +172,54 @@ bg_color white
 - [ ] その残基の側鎖を棒で表示し、炭素は緑 (13 残基になる)
 - [ ] 基質が画面の中心にある
 - [ ] シーン `Q5` として保存する
+
+<details>
+<summary>解答例 (クリックで表示)</summary>
+
+解答は一例です。条件を満たしていれば、ほかの書き方や向きでも構いません。
+
+`ex05.pml` の例です。
+
+```
+reinitialize
+fetch 2a65
+bg_color white
+
+# ===== 練習 Q4: 距離を測る =====
+hide everything
+select pair, polymer and resi 112+179
+show cartoon, polymer
+color palegreen, polymer
+show sticks, pair and not name N+C+O
+util.cbag pair
+distance d_q4, resi 179 and name ND2, resi 112 and name OE2
+print(cmd.get_distance("resi 179 and name ND2", "resi 112 and name OE2"))
+orient pair
+zoom pair, 3
+clip slab, 14
+deselect
+scene Q4, store
+
+# ===== 練習 Q5: 基質の周りの残基を選ぶ =====
+hide everything
+select substrate, resn LEU and not polymer
+select near_sub, byres (polymer within 4 of substrate)
+# 13 になる
+print(cmd.count_atoms("near_sub and name CA"))
+show cartoon, polymer
+color palegreen, polymer
+show sticks, substrate
+util.cbay substrate
+show sticks, near_sub and not name N+C+O
+util.cbag near_sub
+orient substrate
+zoom substrate, 7
+clip slab, 14
+deselect
+scene Q5, store
+```
+
+</details>
 
 ### 確認
 
